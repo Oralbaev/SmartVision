@@ -1,17 +1,29 @@
-# smartvision_app
 
-A new Flutter project.
+# SmartVision для Android
 
-## Getting Started
+SmartVision — мобильный прототип носимого помощника. В приложении девять экранов на русском языке. Настройки сохраняются на телефоне. Подключение, обнаружение, навигацию и голосовые команды можно проверить в деморежиме.
 
-This project is a starting point for a Flutter application.
+## Запуск
 
-A few resources to get you started if this is your first Flutter project:
+Из корня репозитория выполните команды с установленными Flutter и Android SDK. Для запуска потребуется эмулятор или Android-смартфон с включённой отладкой.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+cd mobile
+flutter pub get
+flutter devices
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Включите демонстрационный режим через настройки приложения или с экрана подключения, обнаружения либо навигации. На экране подключения устройство SmartVision 01 позволяет проверить успешное соединение, а SmartVision 02 воспроизводит ошибку. В обнаружении и навигации используйте текстовые кнопки для перехода к следующему событию или шагу.
+
+## Проверки
+
+```powershell
+dart format .
+flutter analyze
+flutter test
+```
+
+Русские строки находятся в `lib/app/localization/app_ru.arb`. Flutter генерирует классы локализации при подготовке сборки. Для отдельной генерации можно выполнить `flutter gen-l10n`.
+
+Сведения о готовности и критерии аппаратной интеграции находятся в [статусе реализации](../docs/IMPLEMENTATION_STATUS.md) и [плане дальнейшей реализации](../docs/FUTURE_IMPLEMENTATION.md).

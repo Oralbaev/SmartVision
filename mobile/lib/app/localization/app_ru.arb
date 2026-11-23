@@ -1,0 +1,337 @@
+{
+  "@@locale": "ru",
+  "appTitle": "SmartVision",
+  "homeIntro": "Помощник для ориентирования",
+  "detection": "Обнаружение препятствий",
+  "deviceTitle": "Подключение устройства",
+  "navigation": "Навигация",
+  "settings": "Настройки приложения",
+  "voice": "Голосовые предупреждения",
+  "detectionSettings": "Настройки обнаружения",
+  "history": "История предупреждений",
+  "help": "Помощь и информация",
+  "demoToggle": "Использовать тестовые сценарии",
+  "demoMode": "Демонстрационный режим",
+  "demoOn": "Деморежим включён",
+  "enableDemo": "Включить демонстрационный режим",
+  "demoDescription": "Тестовые подключения, препятствия и маршруты. Демонстрация не отражает окружающую обстановку.",
+  "demoStartTitle": "Включить демонстрационный режим?",
+  "demoStartBody": "Все устройства, препятствия и маршруты в этом режиме тестовые. Используйте режим только для знакомства с приложением.",
+  "demoOff": "Деморежим выключен",
+  "connection": "Подключение",
+  "connected": "Подключено: {name}",
+  "@connected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demoConnected": "Демоустройство подключено: {name}",
+  "@demoConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnected": "Устройство не подключено",
+  "connectionNeeded": "Для реального обнаружения требуется подключённое устройство SmartVision.",
+  "hardwarePending": "Подключение к Raspberry Pi пока недоступно. Для проверки интерфейса можно включить деморежим.",
+  "startDetection": "Начать обнаружение",
+  "startDemoDetection": "Начать демонстрацию обнаружения",
+  "stopDetection": "Остановить обнаружение",
+  "detectionStopped": "Обнаружение остановлено",
+  "detectionStarting": "Запуск обнаружения",
+  "detectionRunning": "Обнаружение активно",
+  "demoDetectionRunning": "Демонстрация обнаружения активна",
+  "detectionStopping": "Остановка обнаружения",
+  "detectionFailed": "Не удалось продолжить обнаружение. Попробуйте запустить его снова.",
+  "detectionUnavailable": "Реальное обнаружение пока недоступно. Откройте экран обнаружения, чтобы запустить демонстрацию.",
+  "detectionNeedDevice": "Подключите устройство, чтобы запустить обнаружение.",
+  "openDetection": "Открыть обнаружение",
+  "connectDevice": "Подключить устройство",
+  "lastWarning": "Последнее предупреждение",
+  "noWarning": "Предупреждений пока нет",
+  "openHistory": "Открыть историю предупреждений",
+  "searchDevices": "Найти устройства",
+  "searching": "Поиск устройств",
+  "connect": "Подключить",
+  "connecting": "Подключение к устройству",
+  "disconnect": "Отключить устройство",
+  "disconnecting": "Отключение устройства",
+  "foundDevices": "Найденные устройства",
+  "noDevices": "Устройства не найдены. Повторите поиск.",
+  "noSearch": "Запустите поиск, чтобы увидеть доступные устройства.",
+  "searchFailed": "Не удалось найти устройства. Повторите поиск.",
+  "connectFailed": "Не удалось подключиться к {name}. Повторите попытку или выберите другое устройство.",
+  "@connectFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnectFailed": "Не удалось отключить устройство. Повторите попытку.",
+  "retry": "Повторить попытку",
+  "demoDevice": "Демоустройство: {name}",
+  "@demoDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectDemoNamed": "Подключить демоустройство {name}",
+  "@connectDemoNamed": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "connectNamed": "Подключить {name}",
+  "@connectNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demoConnectionHint": "Первое демоустройство доступно. Второе позволяет проверить обработку ошибки подключения.",
+  "sensorsTitle": "Состояние компонентов",
+  "camera": "Камера: {status}",
+  "@camera": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "sensors": "Датчики ToF: {status}",
+  "@sensors": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "sensorUnknown": "нет данных",
+  "sensorAvailable": "доступно",
+  "sensorAvailableDemo": "доступно в демонстрации",
+  "sensorUnavailable": "недоступно",
+  "nextObstacle": "Следующее тестовое препятствие",
+  "noEarlierWarnings": "Более ранних предупреждений нет.",
+  "recentWarnings": "Последние предупреждения",
+  "obstacleAhead": "Препятствие впереди",
+  "obstacleLeft": "Препятствие слева",
+  "obstacleRight": "Препятствие справа",
+  "obstacleStairsUp": "Лестница вверх",
+  "obstacleStairsDown": "Лестница вниз",
+  "obstacleDrop": "Яма или перепад высоты",
+  "obstacleUnknown": "Неизвестное препятствие",
+  "directionAhead": "впереди",
+  "directionLeft": "слева",
+  "directionRight": "справа",
+  "directionUnknown": "неизвестно",
+  "hazardCaution": "осторожно",
+  "hazardHigh": "высокий",
+  "hazardCritical": "критический",
+  "warningDirection": "Направление: {direction}",
+  "@warningDirection": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "warningDistance": "Расстояние: {distance} см",
+  "@warningDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "warningNoDistance": "Расстояние неизвестно",
+  "warningHazard": "Уровень опасности: {level}",
+  "@warningHazard": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "demoWarning": "Демопредупреждение",
+  "warningTime": "Время: {date}, {time}",
+  "@warningTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "destination": "Пункт назначения",
+  "destinationHint": "Например, улица Абая, 10",
+  "destinationError": "Введите адрес или название места.",
+  "voiceInput": "Ввести адрес голосом",
+  "voiceInputUnavailable": "Голосовой ввод адреса пока недоступен. Введите адрес на клавиатуре или используйте системную диктовку.",
+  "recentAddresses": "Недавние адреса",
+  "noAddresses": "Недавних адресов пока нет",
+  "startRoute": "Начать маршрут",
+  "startDemoRoute": "Начать тестовый маршрут",
+  "stopRoute": "Остановить маршрут",
+  "nextRouteStep": "Следующая инструкция",
+  "routeUnavailable": "Реальная навигация пока недоступна. В деморежиме можно пройти тестовый маршрут без GPS.",
+  "routeDemoDescription": "Маршрут и инструкции тестовые. Маршрут не строится по карте и не использует ваше местоположение.",
+  "routeLoading": "Подготовка маршрута",
+  "routeFailed": "Не удалось подготовить маршрут. Проверьте адрес и повторите попытку.",
+  "routeIdle": "Маршрут не запущен",
+  "routeActive": "Маршрут активен",
+  "demoRouteActive": "Тестовый маршрут активен",
+  "routeComplete": "Тестовый маршрут завершён",
+  "routeDestination": "Пункт назначения: {destination}",
+  "@routeDestination": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "routeDistance": "Длина маршрута: {distance} м",
+  "@routeDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "routeInstructions": "Инструкции",
+  "routeCurrentStep": "Текущая инструкция: {instruction}",
+  "@routeCurrentStep": {
+    "placeholders": {
+      "instruction": {
+        "type": "String"
+      }
+    }
+  },
+  "routeStepStart": "Начните движение.",
+  "routeStepStraight": "Пройдите прямо {distance} м.",
+  "@routeStepStraight": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "routeStepRight": "Поверните направо.",
+  "routeStepArrival": "Вы достигли пункта назначения.",
+  "voiceExplanation": "TalkBack озвучивает интерфейс Android. Предупреждения SmartVision будут воспроизводиться через динамик носимого устройства.",
+  "voiceDemoExplanation": "Проверка и повтор в деморежиме показывают результат текстом, без воспроизведения звука.",
+  "voiceOutputUnavailable": "Звуковой вывод SmartVision пока недоступен. Включите деморежим, чтобы проверить интерфейс.",
+  "voiceEnabled": "Голосовые предупреждения SmartVision",
+  "voiceVolume": "Громкость предупреждений",
+  "voiceSpeed": "Скорость речи",
+  "voiceLanguage": "Язык предупреждений",
+  "langRussian": "Русский",
+  "langKazakh": "Казахский",
+  "langEnglish": "Английский",
+  "testVoice": "Проверить тестовое сообщение",
+  "repeatWarning": "Повторить последнее предупреждение",
+  "voiceNoWarning": "Сначала получите предупреждение в сценарии обнаружения.",
+  "voiceDisabled": "Включите голосовые предупреждения, чтобы проверить сообщение или повторить предупреждение.",
+  "voicePlaying": "Выполняется аудиокоманда",
+  "voiceTested": "Тестовое сообщение обработано.",
+  "voiceRepeated": "Последнее предупреждение повторено.",
+  "voiceDemoTested": "Тестовая аудиокоманда выполнена. Демонстрация без звука.",
+  "voiceDemoRepeated": "Повтор демопредупреждения выполнен. Демонстрация без звука.",
+  "voiceFailed": "Не удалось выполнить аудиокоманду. Повторите попытку.",
+  "savedDetectionNote": "Параметры сохраняются на телефоне. Применение к устройству и модели обнаружения запланировано после интеграции.",
+  "profile": "Профиль обнаружения",
+  "standard": "Стандартный",
+  "cautious": "Повышенная осторожность",
+  "custom": "Пользовательский",
+  "sensitivity": "Чувствительность обнаружения",
+  "detectionDistance": "Дистанция предупреждения",
+  "stairs": "Предупреждать о лестницах",
+  "drops": "Предупреждать о ямах и перепадах высоты",
+  "repeatDetection": "Повторные предупреждения",
+  "editProfileHint": "Для изменения отдельных параметров выберите пользовательский профиль.",
+  "percentValue": "{value} %",
+  "@percentValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceValue": "{value} см",
+  "@distanceValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "numberValue": "{value}",
+  "@numberValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "historyFilter": "Фильтр по типу препятствия",
+  "allWarnings": "Все типы",
+  "nothingMatches": "Нет предупреждений выбранного типа.",
+  "clearHistory": "Очистить историю",
+  "clearHistoryTitle": "Очистить историю предупреждений?",
+  "clearHistoryBody": "Все предупреждения будут удалены из истории.",
+  "historyCleared": "История предупреждений очищена.",
+  "historyDemoNote": "Демонстрационные события отмечены в списке. История хранится до закрытия приложения.",
+  "appLanguage": "Язык приложения",
+  "languageAvailability": "Сейчас доступен русский язык.",
+  "accessibility": "Доступность",
+  "contrast": "Высококонтрастная тема",
+  "readingSize": "Размер текста",
+  "sizeSystem": "Системный",
+  "sizeLarge": "Крупный",
+  "sizeExtra": "Очень крупный",
+  "systemScaleHelp": "Размер текста дополнительно учитывает настройку масштаба Android.",
+  "notifications": "Уведомления",
+  "notificationSwitch": "Разрешить уведомления SmartVision",
+  "notificationNote": "Настройка сохранится на телефоне. Системные уведомления планируются в следующей версии.",
+  "aboutApp": "Информация о приложении",
+  "appVersion": "Версия {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "resetSettings": "Сбросить настройки",
+  "resetTitle": "Сбросить пользовательские настройки?",
+  "resetBody": "Будут восстановлены значения по умолчанию, включая выключенный деморежим.",
+  "settingsReset": "Настройки сброшены.",
+  "settingsLoading": "Загрузка настроек",
+  "settingsLoadFailed": "Не удалось загрузить настройки.",
+  "settingsSaveFailed": "Не удалось сохранить настройки. Повторите действие.",
+  "cancel": "Отмена",
+  "confirm": "Подтвердить",
+  "close": "Закрыть",
+  "helpWhatTitle": "Что такое SmartVision",
+  "helpWhat": "SmartVision — прототип носимого помощника для людей с нарушением зрения. Он проектируется для работы со смартфоном, камерой и датчиками расстояния.",
+  "helpDeviceTitle": "Как подключить устройство",
+  "helpDevice": "Откройте экран подключения. Для проверки сценария включите деморежим, нажмите «Найти устройства» и выберите демоустройство SmartVision 01.",
+  "helpDetectionTitle": "Как запустить обнаружение",
+  "helpDetection": "Откройте «Обнаружение препятствий». В деморежиме нажмите «Начать демонстрацию обнаружения». Кнопка «Следующее тестовое препятствие» меняет тестовое предупреждение.",
+  "helpNavigationTitle": "Как использовать навигацию",
+  "helpNavigation": "В деморежиме введите адрес на экране навигации и начните тестовый маршрут. Нажимайте «Следующая инструкция», чтобы пройти сценарий. Для завершения используйте кнопку остановки.",
+  "helpWarningsTitle": "Что означают предупреждения",
+  "helpWarnings": "Предупреждение описывает тип препятствия, его направление, уровень опасности и расстояние, если оно известно. Уровни по возрастанию: осторожно, высокий, критический.",
+  "helpTalkBackTitle": "Как пользоваться TalkBack",
+  "helpTalkBack": "В настройках Android откройте специальные возможности и включите TalkBack. Смахивайте вправо или влево для перехода к следующему или предыдущему элементу. Дважды коснитесь экрана для выбора. Для прокрутки используйте два пальца. Стрелка «Назад» возвращает к предыдущему экрану.",
+  "limitsTitle": "Ограничения прототипа",
+  "limits": "Подключение к устройству, анализ окружающей обстановки, звуковой вывод через повязку, расчёт маршрута по карте и геолокация пока недоступны.",
+  "safetyNotice": "SmartVision находится на стадии разработки и тестирования. Приложение и устройство не заменяют белую трость, собаку-проводника или другие проверенные средства безопасного передвижения."
+}
