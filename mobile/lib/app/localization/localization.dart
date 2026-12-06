@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import '../../data/models/preferences.dart';
 import '../../data/models/smart_vision_models.dart';
@@ -7,6 +7,18 @@ import 'app_localizations.dart';
 
 extension LocalizedContext on BuildContext {
   AppLocalizations get strings => AppLocalizations.of(this)!;
+
+  String eventTime(DateTime time) {
+    final local = time.toLocal();
+    final platform = MaterialLocalizations.of(this);
+    return strings.warningTime(
+      platform.formatMediumDate(local),
+      platform.formatTimeOfDay(
+        TimeOfDay.fromDateTime(local),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(this),
+      ),
+    );
+  }
 }
 
 extension LocalizedModels on AppLocalizations {
@@ -37,6 +49,13 @@ extension LocalizedModels on AppLocalizations {
     SensorStatus.unknown => sensorUnknown,
     SensorStatus.available => demo ? sensorAvailableDemo : sensorAvailable,
     SensorStatus.unavailable => sensorUnavailable,
+  };
+
+  String deviceLink(DeviceLinkStatus status) => switch (status) {
+    DeviceLinkStatus.unknown => healthUnavailable,
+    DeviceLinkStatus.connecting => linkConnecting,
+    DeviceLinkStatus.disconnected => linkDisconnected,
+    DeviceLinkStatus.connected => linkConnected,
   };
 
   String detectionStatus(DetectionPhase phase, {required bool demo}) =>

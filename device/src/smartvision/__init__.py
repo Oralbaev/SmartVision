@@ -1,0 +1,1 @@
+"""SmartVision desktop voice assistant."""

@@ -1,25 +1,33 @@
 import 'package:flutter/material.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../app/localization/localization.dart';
+import '../../app/router/app_router.dart';
+import '../theme/app_theme.dart';
 
 class ScreenPage extends StatelessWidget {
   const ScreenPage({
     super.key,
     required this.title,
     required this.children,
+    this.heading,
+    this.scrollController,
     this.showBack = false,
   });
 
   final String title;
   final List<Widget> children;
   final bool showBack;
+  final Widget? heading;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
+          constraints: const BoxConstraints(maxWidth: AppSpacing.maxPageWidth),
           child: Column(
             children: [
               if (showBack)
@@ -28,7 +36,13 @@ class ScreenPage extends StatelessWidget {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppRoute.home);
+                        }
+                      },
                       icon: const BackButtonIcon(),
                       label: Text(
                         MaterialLocalizations.of(context).backButtonTooltip,
@@ -38,19 +52,27 @@ class ScreenPage extends StatelessWidget {
                 ),
               Expanded(
                 child: ListView(
+                  controller: scrollController,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(20, showBack ? 6 : 28, 20, 28),
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.page,
+                    showBack ? 6 : AppSpacing.page,
+                    AppSpacing.page,
+                    AppSpacing.section,
+                  ),
                   children: [
                     Semantics(
                       header: true,
                       namesRoute: true,
-                      child: Text(
-                        title,
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
+                      child:
+                          heading ??
+                          Text(
+                            title,
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: AppSpacing.page),
                     ...children,
                   ],
                 ),
@@ -71,7 +93,10 @@ class Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 20, bottom: 6),
+    padding: const EdgeInsets.only(
+      top: AppSpacing.page,
+      bottom: AppSpacing.small,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -79,7 +104,7 @@ class Section extends StatelessWidget {
           header: true,
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.small),
         ...children,
       ],
     ),
@@ -92,11 +117,15 @@ class ActionButton extends StatelessWidget {
     this.onPressed, {
     super.key,
     this.primary = false,
+    this.large = false,
+    this.icon,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool primary;
+  final bool large;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -105,12 +134,29 @@ class ActionButton extends StatelessWidget {
       width: double.infinity,
       child: primary
           ? FilledButton(
+              style: large
+                  ? FilledButton.styleFrom(minimumSize: const Size(48, 60))
+                  : null,
               onPressed: onPressed,
-              child: Text(label, textAlign: TextAlign.center),
+              child: _label(),
             )
-          : OutlinedButton(onPressed: onPressed, child: Text(label)),
+          : OutlinedButton(onPressed: onPressed, child: _label()),
     ),
   );
+
+  Widget _label() {
+    final text = Text(label, textAlign: TextAlign.center);
+    return icon == null
+        ? text
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(child: Icon(icon)),
+              const SizedBox(width: AppSpacing.small),
+              Flexible(child: text),
+            ],
+          );
+  }
 }
 
 class StatusPanel extends StatelessWidget {
@@ -128,13 +174,12 @@ class StatusPanel extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.medium),
       decoration: BoxDecoration(
-        color: emphasized ? colors.secondaryContainer : colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: emphasized ? colors.outline : colors.outlineVariant,
-        ),
+        color: emphasized
+            ? colors.secondaryContainer
+            : colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppShape.panel),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,13 +190,17 @@ class StatusPanel extends StatelessWidget {
 }
 
 class LiveText extends StatelessWidget {
-  const LiveText(this.message, {super.key});
+  const LiveText(this.message, {super.key, this.style});
 
   final String message;
+  final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) =>
-      Semantics(liveRegion: true, child: Text(message));
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    liveRegion: true,
+    child: Text(message, style: style),
+  );
 }
 
 class ChoiceField<T> extends StatelessWidget {
@@ -171,42 +220,20 @@ class ChoiceField<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: onChanged == null ? null : () => _choose(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label),
-            Text(name(value), style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => ListTile(
+    title: Text(label),
+    subtitle: Text(name(value)),
+    trailing: const ExcludeSemantics(child: Icon(Icons.expand_more_rounded)),
+    onTap: onChanged == null ? null : () => _choose(context),
   );
 
   Future<void> _choose(BuildContext context) async {
-    final result = await showDialog<({T value})>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: Text(label),
-        children: [
-          for (final option in options)
-            ListTile(
-              minTileHeight: 48,
-              selected: option == value,
-              title: Text(name(option)),
-              onTap: () => Navigator.pop(dialogContext, (value: option)),
-            ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(context.strings.cancel),
-          ),
-        ],
-      ),
+    final result = await chooseOption<T>(
+      context,
+      title: label,
+      value: value,
+      options: options,
+      label: name,
     );
     if (context.mounted && result != null && result.value != value) {
       onChanged?.call(result.value);
@@ -214,10 +241,36 @@ class ChoiceField<T> extends StatelessWidget {
   }
 }
 
+Future<({T value})?> chooseOption<T>(
+  BuildContext context, {
+  required String title,
+  required T value,
+  required List<T> options,
+  required String Function(T) label,
+}) => showDialog<({T value})>(
+  context: context,
+  builder: (dialogContext) => SimpleDialog(
+    title: Text(title),
+    children: [
+      for (final option in options)
+        ListTile(
+          selected: option == value,
+          title: Text(label(option)),
+          onTap: () => Navigator.pop(dialogContext, (value: option)),
+        ),
+      TextButton(
+        onPressed: () => Navigator.pop(dialogContext),
+        child: Text(context.strings.cancel),
+      ),
+    ],
+  ),
+);
+
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
   required String message,
+  String? confirmLabel,
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -232,7 +285,7 @@ Future<bool> confirmAction(
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(context.strings.confirm),
+            child: Text(confirmLabel ?? context.strings.confirm),
           ),
         ],
       ),

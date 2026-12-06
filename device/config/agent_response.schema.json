@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "text", "language", "calls"],
+  "properties": {
+    "kind": {"type": "string", "enum": ["final", "clarification", "tools"]},
+    "text": {"type": "string"},
+    "language": {"type": "string"},
+    "calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "arguments"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "arguments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "value"],
+              "properties": {
+                "name": {"type": "string"},
+                "value": {"anyOf": [
+                  {"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}
+                ]}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

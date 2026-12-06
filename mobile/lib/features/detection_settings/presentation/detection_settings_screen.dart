@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/localization.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_widgets.dart';
 import '../../../core/widgets/preference_slider.dart';
+import '../../../core/widgets/surface_widgets.dart';
 import '../../../data/models/preferences.dart';
 import '../../settings/application/preferences_controller.dart';
 import '../../settings/presentation/preferences_feedback.dart';
@@ -46,8 +48,8 @@ class DetectionSettingsScreen extends ConsumerWidget {
       title: strings.detectionSettings,
       showBack: true,
       children: [
-        Text(strings.savedDetectionNote),
-        const SizedBox(height: 8),
+        ScreenFeedback(strings.savedDetectionNote, live: false),
+        const SizedBox(height: AppSpacing.small),
         ChoiceField<DetectionProfile>(
           label: strings.profile,
           value: detection.profile,
@@ -57,7 +59,7 @@ class DetectionSettingsScreen extends ConsumerWidget {
         ),
         if (detection.profile != DetectionProfile.custom)
           Text(strings.editProfileHint),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.medium),
         PreferenceSlider(
           label: strings.sensitivity,
           value: detection.sensitivity,
@@ -76,20 +78,24 @@ class DetectionSettingsScreen extends ConsumerWidget {
           format: strings.distanceValue,
           onChanged: editable ? (value) => save(distance: value) : null,
         ),
-        SwitchListTile(
-          title: Text(strings.stairs),
-          value: detection.stairs,
-          onChanged: editable ? (value) => save(stairs: value) : null,
-        ),
-        SwitchListTile(
-          title: Text(strings.drops),
-          value: detection.drops,
-          onChanged: editable ? (value) => save(drops: value) : null,
-        ),
-        SwitchListTile(
-          title: Text(strings.repeatDetection),
-          value: detection.repeat,
-          onChanged: editable ? (value) => save(repeat: value) : null,
+        MenuGroup(
+          children: [
+            SwitchListTile(
+              title: Text(strings.stairs),
+              value: detection.stairs,
+              onChanged: editable ? (value) => save(stairs: value) : null,
+            ),
+            SwitchListTile(
+              title: Text(strings.drops),
+              value: detection.drops,
+              onChanged: editable ? (value) => save(drops: value) : null,
+            ),
+            SwitchListTile(
+              title: Text(strings.repeatDetection),
+              value: detection.repeat,
+              onChanged: editable ? (value) => save(repeat: value) : null,
+            ),
+          ],
         ),
       ],
     );

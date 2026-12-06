@@ -1,0 +1,281 @@
+[
+  {
+    "language": "ru",
+    "text": "Привет, как тебя зовут?"
+  },
+  {
+    "language": "ru",
+    "text": "Который сейчас час?",
+    "anchors": [
+      "час|время"
+    ]
+  },
+  {
+    "language": "ru",
+    "text": "Сколько будет пятнадцать процентов от четырёх тысяч пятисот?",
+    "anchors": [
+      "процент"
+    ],
+    "numbers": [
+      15,
+      4500
+    ]
+  },
+  {
+    "language": "ru",
+    "text": "Поставь таймер на двадцать секунд.",
+    "anchors": [
+      "таймер",
+      "секунд"
+    ],
+    "numbers": [
+      20
+    ]
+  },
+  {
+    "language": "ru",
+    "text": "Отмени последний таймер.",
+    "anchors": [
+      "отмени",
+      "таймер"
+    ]
+  },
+  {
+    "language": "ru",
+    "text": "Не меняй громкость.",
+    "anchors": [
+      "громкость"
+    ],
+    "negative": true
+  },
+  {
+    "language": "ru",
+    "text": "Расскажи мне про космос."
+  },
+  {
+    "language": "ru",
+    "text": "А сколько времени туда лететь?"
+  },
+  {
+    "language": "ru",
+    "text": "Как добраться до центра Алматы?",
+    "anchors": [
+      "алматы"
+    ]
+  },
+  {
+    "language": "ru",
+    "text": "Что находится передо мной?"
+  },
+  {
+    "language": "ru",
+    "text": "Смарт Вижен, какая сегодня дата?",
+    "anchors": [
+      "дат"
+    ],
+    "negative": false,
+    "wake": true
+  },
+  {
+    "language": "ru",
+    "text": "Привет, Смарт Вижн.",
+    "negative": false,
+    "wake": true
+  },
+  {
+    "language": "ru",
+    "text": "Смарт Вижен.",
+    "negative": false,
+    "wake": true
+  },
+  {
+    "language": "ru",
+    "text": "Выражение смарт часы не является командой.",
+    "negative": true,
+    "wake": false
+  },
+  {
+    "language": "ru",
+    "text": "Поставь таймер на тридцать секунд, а второй таймер на сорок секунд.",
+    "anchors": [
+      "таймер",
+      "секунд"
+    ],
+    "numbers": [
+      30,
+      40
+    ]
+  },
+  {
+    "language": "ru",
+    "text": "Понизь громкость на десять процентов.",
+    "anchors": [
+      "громкость",
+      "процент"
+    ],
+    "numbers": [
+      10
+    ]
+  },
+  {
+    "language": "ru",
+    "text": "Астана и Алматы — разные города."
+  },
+  {
+    "language": "ru",
+    "text": "Расскажи, как работает Raspberry Pi в маленьком проекте."
+  },
+  {
+    "language": "kk",
+    "text": "Сәлем, сенің атың кім?"
+  },
+  {
+    "language": "kk",
+    "text": "Қазір сағат неше?",
+    "anchors": [
+      "сағат"
+    ]
+  },
+  {
+    "language": "kk",
+    "text": "Маған көмектесе аласың ба?"
+  },
+  {
+    "language": "kk",
+    "text": "Жиырма секундқа таймер қой.",
+    "anchors": [
+      "секунд",
+      "таймер"
+    ],
+    "numbers": [
+      20
+    ]
+  },
+  {
+    "language": "kk",
+    "text": "Таймерді тоқтатпа.",
+    "anchors": [
+      "таймер"
+    ],
+    "negative": true
+  },
+  {
+    "language": "kk",
+    "text": "Қазақстанның астанасы қай қала?"
+  },
+  {
+    "language": "kk",
+    "text": "Алматыда бүгін ауа райы қандай?"
+  },
+  {
+    "language": "kk",
+    "text": "Смарт Вижен, қазір сағат неше?",
+    "anchors": [
+      "сағат"
+    ],
+    "negative": false,
+    "wake": true
+  },
+  {
+    "language": "kk",
+    "text": "Маған он бес минут керек.",
+    "numbers": [
+      15
+    ]
+  },
+  {
+    "language": "en",
+    "text": "What time is it?",
+    "anchors": [
+      "time"
+    ]
+  },
+  {
+    "language": "en",
+    "text": "Set a timer for twenty seconds.",
+    "anchors": [
+      "timer",
+      "second"
+    ],
+    "numbers": [
+      20
+    ]
+  },
+  {
+    "language": "en",
+    "text": "Do not change the volume.",
+    "anchors": [
+      "volume"
+    ],
+    "negative": true
+  },
+  {
+    "language": "en",
+    "text": "SmartVision, what is today's date?",
+    "anchors": [
+      "date"
+    ],
+    "negative": false,
+    "wake": true
+  },
+  {
+    "language": "en",
+    "text": "Hello, Smart Vision.",
+    "negative": false,
+    "wake": true
+  },
+  {
+    "language": "en",
+    "text": "I said SmartVision yesterday.",
+    "negative": false,
+    "wake": false
+  },
+  {
+    "language": "en",
+    "text": "What is fifteen percent of four thousand five hundred?",
+    "anchors": [
+      "percent"
+    ],
+    "numbers": [
+      15,
+      4500
+    ]
+  },
+  {
+    "language": "mix",
+    "text": "Смарт Вижен, таймерді жиырма секундқа қой.",
+    "anchors": [
+      "таймер",
+      "секунд"
+    ],
+    "numbers": [
+      20
+    ],
+    "negative": false,
+    "wake": true
+  },
+  {
+    "language": "mix",
+    "text": "Сәлем! Расскажи, пожалуйста, про Алматы."
+  },
+  {
+    "language": "mix",
+    "text": "Нет, таймерді тоқтатпа.",
+    "anchors": [
+      "таймер"
+    ],
+    "negative": true
+  },
+  {
+    "language": "en",
+    "text": "Please speak more slowly."
+  },
+  {
+    "language": "ru",
+    "text": "Ну, подожди немного, расскажи мне, как формируются звёзды."
+  },
+  {
+    "language": "en",
+    "text": "Tell me the time, and pause before you answer."
+  }
+]

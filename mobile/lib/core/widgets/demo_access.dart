@@ -29,7 +29,9 @@ Future<void> changeDemoMode(
 }
 
 class DemoAccess extends ConsumerWidget {
-  const DemoAccess({super.key});
+  const DemoAccess({super.key, this.secondary = false});
+
+  final bool secondary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,7 +42,7 @@ class DemoAccess extends ConsumerWidget {
     return ActionButton(
       strings.enableDemo,
       saving ? null : () => changeDemoMode(context, ref, true),
-      primary: true,
+      primary: !secondary,
     );
   }
 }

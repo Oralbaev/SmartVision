@@ -2,6 +2,8 @@ enum DetectionProfile { standard, cautious, custom }
 
 enum WarningLanguage { russian, kazakh, english }
 
+enum AppearanceMode { system, light, dark }
+
 enum ReadingSize { system, large, extraLarge }
 
 typedef DetectionPreferences = ({
@@ -54,6 +56,10 @@ class AppPreferences {
   const AppPreferences({
     this.locale = 'ru',
     this.highContrast = true,
+    this.theme = AppearanceMode.system,
+    this.onboardingComplete = false,
+    this.homeAddress = '',
+    this.workAddress = '',
     this.readingSize = ReadingSize.system,
     this.notifications = true,
     this.demoEnabled = false,
@@ -87,6 +93,11 @@ class AppPreferences {
           ? json['locale'] as String
           : defaults.locale,
       highContrast: _bool(json['highContrast'], defaults.highContrast),
+      theme: _enum(json['theme'], AppearanceMode.values, defaults.theme),
+      // Existing installations already have a preferences record.
+      onboardingComplete: _bool(json['onboardingComplete'], true),
+      homeAddress: _address(json['homeAddress']),
+      workAddress: _address(json['workAddress']),
       readingSize: _enum(
         json['readingSize'],
         ReadingSize.values,
@@ -143,6 +154,10 @@ class AppPreferences {
 
   final String locale;
   final bool highContrast;
+  final AppearanceMode theme;
+  final bool onboardingComplete;
+  final String homeAddress;
+  final String workAddress;
   final ReadingSize readingSize;
   final bool notifications;
   final bool demoEnabled;
@@ -152,6 +167,10 @@ class AppPreferences {
   AppPreferences copyWith({
     String? locale,
     bool? highContrast,
+    AppearanceMode? theme,
+    bool? onboardingComplete,
+    String? homeAddress,
+    String? workAddress,
     ReadingSize? readingSize,
     bool? notifications,
     bool? demoEnabled,
@@ -160,6 +179,10 @@ class AppPreferences {
   }) => AppPreferences(
     locale: locale ?? this.locale,
     highContrast: highContrast ?? this.highContrast,
+    theme: theme ?? this.theme,
+    onboardingComplete: onboardingComplete ?? this.onboardingComplete,
+    homeAddress: homeAddress ?? this.homeAddress,
+    workAddress: workAddress ?? this.workAddress,
     readingSize: readingSize ?? this.readingSize,
     notifications: notifications ?? this.notifications,
     demoEnabled: demoEnabled ?? this.demoEnabled,
@@ -170,6 +193,10 @@ class AppPreferences {
   Map<String, Object?> toJson() => {
     'locale': locale,
     'highContrast': highContrast,
+    'theme': theme.name,
+    'onboardingComplete': onboardingComplete,
+    'homeAddress': homeAddress,
+    'workAddress': workAddress,
     'readingSize': readingSize.name,
     'notifications': notifications,
     'demoEnabled': demoEnabled,
@@ -188,6 +215,8 @@ class AppPreferences {
       'repeat': detection.repeat,
     },
   };
+
+  static String _address(Object? value) => value is String ? value.trim() : '';
 
   static bool _bool(Object? value, bool fallback) =>
       value is bool ? value : fallback;

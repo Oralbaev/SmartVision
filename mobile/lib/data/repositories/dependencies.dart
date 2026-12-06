@@ -11,9 +11,11 @@ class Integrations {
     required this.navigation,
     required this.audio,
     this.nextDemoObstacle,
+    this.telemetry,
   });
 
   final DeviceRepository device;
+  final DeviceTelemetryRepository? telemetry;
   final DetectionRepository detection;
   final NavigationRepository navigation;
   final AudioRepository audio;

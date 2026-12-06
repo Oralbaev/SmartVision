@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/localization/localization.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_widgets.dart';
 import '../../../core/widgets/demo_access.dart';
 import '../../../core/widgets/preference_slider.dart';
+import '../../../core/widgets/surface_widgets.dart';
 import '../../../data/models/preferences.dart';
 import '../../../data/repositories/dependencies.dart';
 import '../../history/application/history_controller.dart';
@@ -13,7 +16,10 @@ import '../../settings/presentation/preferences_feedback.dart';
 import '../application/voice_controller.dart';
 
 class VoiceScreen extends ConsumerWidget {
-  const VoiceScreen({super.key});
+  const VoiceScreen({super.key, this.audioOnly = false, this.audioPath});
+
+  final bool audioOnly;
+  final String? audioPath;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,45 +63,72 @@ class VoiceScreen extends ConsumerWidget {
       );
     });
 
+    if (audioOnly) {
+      return ScreenPage(
+        title: strings.audioSettings,
+        showBack: true,
+        children: [
+          PreferenceSlider(
+            label: strings.voiceVolume,
+            value: voice.volume,
+            min: 0,
+            max: PreferenceLimits.volumeMax,
+            step: PreferenceLimits.percentStep,
+            format: strings.percentValue,
+            onChanged: prefs.saving ? null : (volume) => save(volume: volume),
+          ),
+          PreferenceSlider(
+            label: strings.voiceSpeed,
+            value: voice.speed,
+            min: PreferenceLimits.speedMin,
+            max: PreferenceLimits.speedMax,
+            step: PreferenceLimits.percentStep,
+            format: strings.percentValue,
+            onChanged: prefs.saving ? null : (speed) => save(speed: speed),
+          ),
+          const SizedBox(height: AppSpacing.medium),
+        ],
+      );
+    }
+
     return ScreenPage(
       title: strings.voice,
       showBack: true,
       children: [
         Text(strings.voiceExplanation),
-        const SizedBox(height: 12),
-        SwitchListTile(
-          title: Text(strings.voiceEnabled),
-          value: voice.enabled,
-          onChanged: prefs.saving ? null : (enabled) => save(enabled: enabled),
+        const SizedBox(height: AppSpacing.medium),
+        MenuGroup(
+          children: [
+            SwitchListTile(
+              title: Text(strings.voiceEnabled),
+              value: voice.enabled,
+              onChanged: prefs.saving
+                  ? null
+                  : (enabled) => save(enabled: enabled),
+            ),
+            ChoiceField<WarningLanguage>(
+              label: strings.voiceLanguage,
+              value: voice.language,
+              options: WarningLanguage.values,
+              name: strings.warningLanguage,
+              onChanged: prefs.saving
+                  ? null
+                  : (language) => save(language: language),
+            ),
+          ],
         ),
-        PreferenceSlider(
-          label: strings.voiceVolume,
-          value: voice.volume,
-          min: 0,
-          max: PreferenceLimits.volumeMax,
-          step: PreferenceLimits.percentStep,
-          format: strings.percentValue,
-          onChanged: prefs.saving ? null : (volume) => save(volume: volume),
-        ),
-        PreferenceSlider(
-          label: strings.voiceSpeed,
-          value: voice.speed,
-          min: PreferenceLimits.speedMin,
-          max: PreferenceLimits.speedMax,
-          step: PreferenceLimits.percentStep,
-          format: strings.percentValue,
-          onChanged: prefs.saving ? null : (speed) => save(speed: speed),
-        ),
-        ChoiceField<WarningLanguage>(
-          label: strings.voiceLanguage,
-          value: voice.language,
-          options: WarningLanguage.values,
-          name: strings.warningLanguage,
-          onChanged: prefs.saving
-              ? null
-              : (language) => save(language: language),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.medium),
+        if (audioPath case final path?)
+          MenuGroup(
+            children: [
+              MenuLink(
+                strings.audioSettings,
+                () => context.push(path),
+                icon: Icons.volume_up_outlined,
+              ),
+            ],
+          ),
+        const SizedBox(height: AppSpacing.medium),
         if (demo)
           StatusPanel(
             emphasized: true,
@@ -118,7 +151,13 @@ class VoiceScreen extends ConsumerWidget {
                 : null,
           ),
           if (voice.enabled && warning == null) Text(strings.voiceNoWarning),
-          if (message != null) LiveText(message),
+          if (message != null)
+            ScreenFeedback(
+              message,
+              tone: status == VoiceFeedback.failed
+                  ? StatusTone.critical
+                  : StatusTone.neutral,
+            ),
         ],
       ],
     );

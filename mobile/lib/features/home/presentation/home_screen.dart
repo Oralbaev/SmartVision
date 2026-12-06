@@ -4,13 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/localization/localization.dart';
 import '../../../app/router/app_router.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_widgets.dart';
-import '../../../core/widgets/warning_tile.dart';
+import '../../../core/widgets/feature_panel.dart';
+import '../../../core/widgets/surface_widgets.dart';
 import '../../../data/repositories/dependencies.dart';
 import '../../detection/application/detection_controller.dart';
 import '../../detection/presentation/detection_actions.dart';
 import '../../device/application/device_controller.dart';
-import '../../history/application/history_controller.dart';
+import '../../device/application/device_telemetry.dart';
 import '../../settings/application/preferences_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -19,63 +21,110 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
+    final theme = Theme.of(context);
     final demo = ref.watch(demoEnabledProvider);
     final integrated = ref.watch(integrationsProvider) != null;
     final device = ref.watch(deviceProvider.select((value) => value.connected));
     final phase = ref.watch(detectionProvider.select((value) => value.phase));
-    final warning = ref.watch(
-      warningHistoryProvider.select((value) => value.firstOrNull),
+    final battery = ref.watch(
+      deviceTelemetryProvider.select((state) => state?.measuredBatteryPercent),
     );
-    final ready =
-        integrated && (demo || (device != null && !device.demonstration));
+    final (status, icon, tone) = switch (phase) {
+      DetectionPhase.running => (
+        demo ? strings.demoAssistanceActive : strings.assistanceActive,
+        Icons.radar_rounded,
+        demo ? StatusTone.neutral : StatusTone.positive,
+      ),
+      DetectionPhase.starting => (
+        strings.assistanceStarting,
+        Icons.radar_rounded,
+        StatusTone.neutral,
+      ),
+      DetectionPhase.stopping => (
+        strings.assistanceStopping,
+        Icons.pause_rounded,
+        StatusTone.neutral,
+      ),
+      DetectionPhase.failed => (
+        strings.assistanceFailed,
+        Icons.error_outline_rounded,
+        StatusTone.critical,
+      ),
+      DetectionPhase.stopped => (
+        strings.assistanceInactive,
+        Icons.shield_outlined,
+        StatusTone.neutral,
+      ),
+    };
+
     return ScreenPage(
       title: strings.appTitle,
+      heading: Row(
+        children: [
+          const BrandMark(),
+          const SizedBox(width: AppSpacing.medium),
+          Flexible(
+            child: Text(
+              strings.appTitle,
+              style: theme.textTheme.headlineMedium,
+            ),
+          ),
+        ],
+      ),
       children: [
-        Text(strings.homeIntro, style: Theme.of(context).textTheme.bodyLarge),
-        const SizedBox(height: 12),
-        StatusPanel(
-          emphasized: demo,
-          children: [
-            if (demo)
+        FeaturePanel(
+          signal: icon,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                strings.demoOn,
-                style: Theme.of(context).textTheme.titleMedium,
+                strings.detection,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            LiveText(strings.connectionStatus(device)),
-            LiveText(strings.detectionStatus(phase, demo: demo)),
-          ],
+              const SizedBox(height: AppSpacing.small),
+              LiveText(status, style: theme.textTheme.headlineSmall),
+              if (demo) ...[
+                const SizedBox(height: AppSpacing.medium),
+                StatusBadge(strings.demoLabel, tone: tone),
+              ],
+            ],
+          ),
         ),
+        const SizedBox(height: AppSpacing.medium),
         DetectionActions(
           phase: phase,
           demo: demo,
-          ready: ready,
+          ready:
+              integrated && (demo || (device != null && !device.demonstration)),
           openDetection: () => context.push(AppRoute.detection),
+          onHome: true,
         ),
-        if (ready)
-          ActionButton(
-            strings.openDetection,
-            () => context.push(AppRoute.detection),
-          ),
-        ActionButton(
-          device == null ? strings.connectDevice : strings.deviceTitle,
-          () => context.push(AppRoute.device),
+        const SizedBox(height: AppSpacing.page),
+        MenuGroup(
+          children: [
+            if (device == null)
+              MenuLink(
+                strings.connectDevice,
+                () => context.go(AppRoute.device),
+                subtitle: strings.disconnected,
+                icon: Icons.bluetooth_rounded,
+              )
+            else
+              StatusLine(
+                strings.deviceTab,
+                strings.connectionStatus(device),
+                icon: Icons.devices_other_rounded,
+              ),
+            if (device != null && !device.demonstration && battery != null)
+              StatusLine(
+                strings.batteryLabel,
+                strings.percentValue(battery),
+                icon: Icons.battery_std_rounded,
+              ),
+          ],
         ),
-        Section(strings.lastWarning, [
-          if (warning == null)
-            Text(strings.noWarning)
-          else
-            WarningTile(warning, compact: true),
-          ActionButton(
-            strings.openHistory,
-            () => context.push(AppRoute.history),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        ActionButton(
-          strings.navigation,
-          () => context.push(AppRoute.navigation),
-        ),
-        ActionButton(strings.settings, () => context.push(AppRoute.settings)),
       ],
     );
   }

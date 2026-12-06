@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/models/smart_vision_models.dart';
 import '../../../data/repositories/dependencies.dart';
 import '../../../data/repositories/repositories.dart';
+import '../../history/application/device_events_controller.dart';
+import '../../settings/application/preferences_controller.dart';
 
 enum DeviceOperation { search, connect, disconnect }
 
@@ -119,6 +121,7 @@ class DeviceController extends Notifier<DeviceState> {
       return Future.value();
     }
     final operationRef = ref;
+    final demo = ref.read(demoEnabledProvider);
     state = (
       devices: previous.devices,
       connected: previous.connected,
@@ -132,7 +135,18 @@ class DeviceController extends Notifier<DeviceState> {
       if (!operationRef.mounted) return;
       try {
         final next = await work(repository);
-        if (operationRef.mounted) state = next;
+        if (operationRef.mounted) {
+          state = next;
+          if (operation != DeviceOperation.search) {
+            _recordEvent(
+              operation == DeviceOperation.connect
+                  ? DeviceEventKind.connected
+                  : DeviceEventKind.disconnected,
+              demo,
+              attempted?.name ?? previous.connected?.name,
+            );
+          }
+        }
       } catch (_) {
         if (operationRef.mounted) {
           state = (
@@ -143,6 +157,15 @@ class DeviceController extends Notifier<DeviceState> {
             busy: null,
             error: operation,
           );
+          _recordEvent(
+            switch (operation) {
+              DeviceOperation.search => DeviceEventKind.searchFailure,
+              DeviceOperation.connect => DeviceEventKind.connectFailure,
+              DeviceOperation.disconnect => DeviceEventKind.disconnectFailure,
+            },
+            demo,
+            attempted?.name ?? previous.connected?.name,
+          );
         }
       } finally {
         if (operationRef.mounted) _pending = null;
@@ -151,5 +174,18 @@ class DeviceController extends Notifier<DeviceState> {
     _pending = pending;
     _track(pending);
     return pending;
+  }
+
+  void _recordEvent(DeviceEventKind kind, bool demonstration, String? name) {
+    ref
+        .read(deviceEventsProvider.notifier)
+        .append(
+          DeviceHistoryEvent(
+            time: DateTime.now(),
+            kind: kind,
+            demonstration: demonstration,
+            name: name,
+          ),
+        );
   }
 }

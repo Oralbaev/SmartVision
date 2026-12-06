@@ -7,6 +7,11 @@ abstract interface class DeviceRepository {
   Future<void> disconnect();
 }
 
+abstract interface class DeviceTelemetryRepository {
+  /// Reports measurements from the currently connected physical device.
+  Stream<DeviceTelemetry> observe(SmartVisionDevice device);
+}
+
 abstract interface class DetectionRepository {
   /// Starts a detection session. Cancelling the subscription releases it.
   Stream<DetectionUpdate> monitor(

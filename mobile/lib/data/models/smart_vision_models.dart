@@ -6,6 +6,29 @@ enum HazardLevel { caution, high, critical }
 
 enum SensorStatus { unknown, available, unavailable }
 
+enum DeviceLinkStatus { unknown, connecting, disconnected, connected }
+
+class DeviceTelemetry {
+  const DeviceTelemetry({
+    this.bluetooth = DeviceLinkStatus.unknown,
+    this.wifi = DeviceLinkStatus.unknown,
+    this.batteryPercent,
+    this.camera,
+    this.sensors,
+  });
+
+  final DeviceLinkStatus bluetooth;
+  final DeviceLinkStatus wifi;
+  final int? batteryPercent;
+  final SensorStatus? camera;
+  final SensorStatus? sensors;
+
+  int? get measuredBatteryPercent {
+    final percent = batteryPercent;
+    return percent != null && percent >= 0 && percent <= 100 ? percent : null;
+  }
+}
+
 class SmartVisionDevice {
   const SmartVisionDevice({
     required this.id,

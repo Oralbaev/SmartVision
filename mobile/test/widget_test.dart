@@ -1,33 +1,53 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:smartvision_app/app/smart_vision_app.dart';
-import 'package:smartvision_app/core/constants/app_constants.dart';
+import 'package:smartvision_app/core/theme/app_theme.dart';
 import 'package:smartvision_app/core/widgets/accessible_widgets.dart';
+import 'package:smartvision_app/data/mock/mock_repositories.dart';
 import 'package:smartvision_app/data/models/preferences.dart';
+import 'package:smartvision_app/data/models/smart_vision_models.dart';
+import 'package:smartvision_app/data/repositories/dependencies.dart';
 import 'package:smartvision_app/data/repositories/local_preferences_repository.dart';
 import 'package:smartvision_app/data/repositories/repositories.dart';
 import 'package:smartvision_app/features/detection/application/detection_controller.dart';
+import 'package:smartvision_app/features/device/application/device_controller.dart';
 import 'package:smartvision_app/features/settings/application/preferences_controller.dart';
 import 'package:smartvision_app/main.dart' as app;
 
 const _application = ProviderScope(child: SmartVisionApp());
 
-Future<void> _mount(WidgetTester tester) async {
+Future<void> _mount(WidgetTester tester, {AppPreferences? preferences}) async {
+  if (preferences != null) {
+    await LocalPreferencesRepository().save(
+      preferences.copyWith(onboardingComplete: true),
+    );
+  }
   await tester.pumpWidget(_application);
   await tester.pumpAndSettle();
+  if (find.text('Начать пользоваться').evaluate().isNotEmpty) {
+    await _tap(tester, 'Начать пользоваться');
+  }
 }
 
 Future<Finder> _reveal(WidgetTester tester, String text) async {
-  final matches = find.text(text);
+  final dialog = find.byWidgetPredicate(
+    (widget) => widget is AlertDialog || widget is SimpleDialog,
+  );
+  final base = find.text(text);
+  final matches = dialog.evaluate().isEmpty
+      ? base
+      : find.descendant(of: dialog, matching: base);
   if (matches.evaluate().isEmpty) {
     final scrollable = find.byType(Scrollable).first;
     tester.state<ScrollableState>(scrollable).position.jumpTo(0);
     await tester.pumpAndSettle();
     if (matches.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(matches, 200, scrollable: scrollable);
+      await tester.scrollUntilVisible(matches, 180, scrollable: scrollable);
     }
   }
   final target = matches.last;
@@ -41,9 +61,24 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tab(WidgetTester tester, String label) async {
+  final tab = find.widgetWithText(NavigationDestination, label);
+  expect(tab, findsOneWidget);
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _back(WidgetTester tester) async {
   await tester.tap(find.byType(BackButtonIcon));
   await tester.pumpAndSettle();
+}
+
+String _title(WidgetTester tester) =>
+    tester.widget<ScreenPage>(find.byType(ScreenPage)).title;
+
+Future<void> _openDetection(WidgetTester tester) async {
+  await _tab(tester, 'Устройство');
+  await _tap(tester, 'Обнаружение препятствий');
 }
 
 void main() {
@@ -52,68 +87,147 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  testWidgets('production entry point starts in Russian with demo off', (
+  testWidgets('first launch explains the app once and opens the minimal home', (
     tester,
   ) async {
     app.main();
     await tester.pumpAndSettle();
-    expect(find.text(AppConstants.appName), findsOneWidget);
-    expect(find.text('Помощник для ориентирования'), findsOneWidget);
+    expect(find.text('Добро пожаловать в SmartVision'), findsOneWidget);
+    await _tap(tester, 'Начать пользоваться');
+    expect(_title(tester), 'SmartVision');
+    expect(find.text('Помощь выключена'), findsOneWidget);
     expect(find.text('Устройство не подключено'), findsOneWidget);
-    expect(find.text('Обнаружение остановлено'), findsOneWidget);
-    expect(find.text('Деморежим включён'), findsNothing);
-    expect(find.text('Предупреждений пока нет'), findsOneWidget);
-  });
-
-  testWidgets('all nine screens open through visible controls', (tester) async {
-    await _mount(tester);
-    expect(find.text(AppConstants.appName), findsOneWidget);
-
-    for (final (button, title) in [
-      ('Подключить устройство', 'Подключение устройства'),
-      ('Начать обнаружение', 'Обнаружение препятствий'),
-      ('Навигация', 'Навигация'),
-      ('Открыть историю предупреждений', 'История предупреждений'),
-    ]) {
-      await _tap(tester, button);
-      expect(tester.widget<ScreenPage>(find.byType(ScreenPage)).title, title);
-      await _back(tester);
-    }
-
-    await _tap(tester, 'Настройки приложения');
+    expect(find.text('Деморежим'), findsNothing);
+    expect(find.text('Открыть обнаружение'), findsNothing);
     expect(
-      tester.widget<ScreenPage>(find.byType(ScreenPage)).title,
-      'Настройки приложения',
+      find.widgetWithText(FilledButton, 'Начать обнаружение'),
+      findsOneWidget,
     );
-    for (final title in [
-      'Голосовые предупреждения',
-      'Настройки обнаружения',
-      'Помощь и информация',
-    ]) {
-      await _tap(tester, title);
-      expect(tester.widget<ScreenPage>(find.byType(ScreenPage)).title, title);
-      await _back(tester);
-    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _mount(tester);
+    expect(find.text('Добро пожаловать в SmartVision'), findsNothing);
   });
 
-  testWidgets('demo confirmation, start, stop and preference disabling', (
+  testWidgets(
+    'four tabs expose all secondary screens and back restores the tab',
+    (tester) async {
+      await _mount(tester);
+      expect(_title(tester), 'SmartVision');
+      await _tab(tester, 'Навигация');
+      expect(_title(tester), 'Навигация');
+      await _tab(tester, 'Устройство');
+      expect(_title(tester), 'Подключение устройства');
+      for (final title in ['Обнаружение препятствий', 'Диагностика']) {
+        await _tap(tester, title);
+        expect(_title(tester), title);
+        await _back(tester);
+        expect(_title(tester), 'Подключение устройства');
+      }
+      await _tab(tester, 'Настройки');
+      expect(_title(tester), 'Настройки приложения');
+      for (final title in [
+        'Голосовые предупреждения',
+        'Настройки звука',
+        'Настройки обнаружения',
+        'Журнал событий',
+        'Помощь и информация',
+      ]) {
+        await _tap(tester, title);
+        expect(_title(tester), title);
+        await _back(tester);
+      }
+      await _tab(tester, 'Главная');
+      expect(_title(tester), 'SmartVision');
+    },
+  );
+
+  testWidgets('navigation remains visible across retained nested tab stacks', (
+    tester,
+  ) async {
+    await _mount(tester);
+    await _tab(tester, 'Навигация');
+    await _tap(tester, 'Ввести адрес вручную');
+    await tester.enterText(find.byType(TextField), 'Абая, 10');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await _tab(tester, 'Устройство');
+    await _tap(tester, 'Диагностика');
+    expect(_title(tester), 'Диагностика');
+    expect(find.byType(NavigationDestination), findsNWidgets(4));
+    await _tab(tester, 'Навигация');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Абая, 10',
+    );
+    await _tab(tester, 'Устройство');
+    expect(_title(tester), 'Диагностика');
+    await _back(tester);
+    expect(_title(tester), 'Подключение устройства');
+  });
+
+  testWidgets('battery and link statuses originate from physical telemetry', (
+    tester,
+  ) async {
+    await LocalPreferencesRepository().save(
+      const AppPreferences(onboardingComplete: true),
+    );
+    final telemetry = _TestTelemetry();
+    addTearDown(telemetry.events.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          deviceProvider.overrideWith(_TestPhysicalLink.new),
+          hardwareIntegrationsProvider.overrideWithValue(
+            Integrations(
+              device: MockDeviceRepository(),
+              detection: MockDetectionRepository(),
+              navigation: MockNavigationRepository(),
+              audio: MockAudioRepository(),
+              telemetry: telemetry,
+            ),
+          ),
+        ],
+        child: const SmartVisionApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Заряд батареи'), findsNothing);
+    telemetry.events.add(
+      const DeviceTelemetry(
+        bluetooth: DeviceLinkStatus.connected,
+        wifi: DeviceLinkStatus.disconnected,
+        batteryPercent: 67,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('67 %'), findsOneWidget);
+    expect(find.text('Подключить устройство'), findsNothing);
+    await _tab(tester, 'Устройство');
+    await _reveal(tester, 'Wi‑Fi');
+    expect(find.text('Bluetooth'), findsOneWidget);
+    expect(find.text('Отключено'), findsOneWidget);
+    telemetry.events.add(const DeviceTelemetry(batteryPercent: 123));
+    await tester.pumpAndSettle();
+    expect(find.text('123 %'), findsNothing);
+    await _tab(tester, 'Главная');
+    expect(find.text('Заряд батареи'), findsNothing);
+  });
+
+  testWidgets('demo starts only after consent and stops when disabled', (
     tester,
   ) async {
     await _mount(tester);
     await _tap(tester, 'Начать обнаружение');
     expect(
-      find.text(
-        'Для реального обнаружения требуется подключённое устройство SmartVision.',
-      ),
+      find.textContaining('требуется подключённое устройство'),
       findsOneWidget,
     );
     expect(find.text('Начать демонстрацию обнаружения'), findsNothing);
     await _tap(tester, 'Включить демонстрационный режим');
     await _tap(tester, 'Отмена');
-    expect(find.text('Деморежим включён'), findsNothing);
+    expect(find.text('Начать демонстрацию обнаружения'), findsNothing);
     await _tap(tester, 'Включить демонстрационный режим');
     await _tap(tester, 'Подтвердить');
-    expect(find.text('Деморежим включён'), findsOneWidget);
     await _tap(tester, 'Начать демонстрацию обнаружения');
     expect(find.text('Демонстрация обнаружения активна'), findsOneWidget);
     expect(find.text('Препятствие впереди'), findsOneWidget);
@@ -124,63 +238,82 @@ void main() {
       tester.element(find.byType(ScreenPage)),
     );
     expect(container.read(detectionProvider).phase, DetectionPhase.stopped);
-    await _reveal(tester, 'Обнаружение остановлено');
-    expect(find.text('Обнаружение остановлено'), findsOneWidget);
-    expect(find.text('Следующее тестовое препятствие'), findsNothing);
-
-    await _tap(tester, 'Начать демонстрацию обнаружения');
     await _back(tester);
-    await _tap(tester, 'Настройки приложения');
+    await _tap(tester, 'Начать демонстрацию');
+    expect(find.text('Демонстрация активна'), findsOneWidget);
+    await _tap(tester, 'Остановить демонстрацию');
+    expect(find.text('Помощь выключена'), findsOneWidget);
+    await _tap(tester, 'Начать демонстрацию');
+    await _tab(tester, 'Настройки');
     await _tap(tester, 'Использовать тестовые сценарии');
-    await _back(tester);
-    expect(find.text('Обнаружение остановлено'), findsOneWidget);
-    expect(find.text('Деморежим включён'), findsNothing);
+    await _tab(tester, 'Главная');
+    expect(find.text('Помощь выключена'), findsOneWidget);
     expect((await LocalPreferencesRepository().load()).demoEnabled, isFalse);
   });
 
-  testWidgets('device status and connection retry report an accessible error', (
+  testWidgets('connection, retry, diagnostics and session event history', (
     tester,
   ) async {
-    await LocalPreferencesRepository().save(
-      const AppPreferences(demoEnabled: true),
-    );
-    await _mount(tester);
+    await _mount(tester, preferences: const AppPreferences(demoEnabled: true));
     await _tap(tester, 'Подключить устройство');
     await _tap(tester, 'Найти устройства');
-    await _tap(tester, 'Подключить демоустройство SmartVision 02');
+    await _tap(tester, 'Демоустройство: SmartVision 02');
+    await _tap(tester, 'Подключить');
     const error =
         'Не удалось подключиться к SmartVision 02. Повторите попытку или выберите другое устройство.';
+    await _reveal(tester, error);
     expect(find.bySemanticsLabel(error), findsOneWidget);
     await _tap(tester, 'Повторить попытку');
     expect(find.text(error), findsOneWidget);
-    await _tap(tester, 'Подключить демоустройство SmartVision 01');
+    await _tap(tester, 'Демоустройство: SmartVision 01');
+    await _tap(tester, 'Подключить');
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ScreenPage)),
+    );
+    expect(container.read(deviceProvider).connected?.name, 'SmartVision 01');
+    await _reveal(tester, 'Демоустройство подключено: SmartVision 01');
     expect(
       find.text('Демоустройство подключено: SmartVision 01'),
       findsOneWidget,
     );
+    await _tap(tester, 'Диагностика');
+    await _reveal(tester, 'Динамик');
+    expect(find.text('Динамик'), findsOneWidget);
+    expect(find.text('В деморежиме звук недоступен'), findsOneWidget);
+    expect(find.text('Заряд батареи'), findsOneWidget);
+    await _back(tester);
     await _tap(tester, 'Отключить устройство');
+    await _reveal(tester, 'Устройство не подключено');
     expect(find.text('Устройство не подключено'), findsOneWidget);
-    expect(find.text(error), findsNothing);
+    await _tab(tester, 'Настройки');
+    await _tap(tester, 'Журнал событий');
+    await _tap(tester, 'Тип события');
+    await _tap(tester, 'События устройства');
+    expect(find.text('Ошибка подключения'), findsWidgets);
+    expect(find.text('Событие деморежима'), findsWidgets);
   });
 
   testWidgets(
-    'test route validates input, advances and keeps recent addresses',
+    'navigation explains voice availability, confirms the address and keeps recent destinations',
     (tester) async {
-      await LocalPreferencesRepository().save(
-        const AppPreferences(demoEnabled: true),
+      await _mount(
+        tester,
+        preferences: const AppPreferences(demoEnabled: true),
       );
-      await _mount(tester);
-      await _tap(tester, 'Навигация');
+      await _tab(tester, 'Навигация');
       await _tap(tester, 'Ввести адрес голосом');
       expect(
         find.textContaining('Голосовой ввод адреса пока недоступен'),
         findsOneWidget,
       );
       await _tap(tester, 'Закрыть');
+      await _tap(tester, 'Ввести адрес вручную');
       await _tap(tester, 'Начать тестовый маршрут');
       expect(find.text('Введите адрес или название места.'), findsOneWidget);
       const address = 'Улица Абая, 10';
       await tester.enterText(find.byType(TextField), address);
+      await _tap(tester, 'Начать тестовый маршрут');
+      expect(find.text('Подтвердите пункт назначения'), findsOneWidget);
       await _tap(tester, 'Начать тестовый маршрут');
       expect(find.text('Тестовый маршрут активен'), findsOneWidget);
       expect(find.text('Пункт назначения: Улица Абая, 10'), findsOneWidget);
@@ -189,9 +322,13 @@ void main() {
       }
       expect(find.text('Тестовый маршрут завершён'), findsOneWidget);
       await _tap(tester, 'Остановить маршрут');
-      expect(find.text('Маршрут не запущен'), findsOneWidget);
+      await _reveal(tester, 'Ввести адрес вручную');
       await tester.enterText(find.byType(TextField), '');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await _tap(tester, address);
+      expect(find.text('Подтвердите пункт назначения'), findsOneWidget);
+      await _tap(tester, 'Отмена');
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         address,
@@ -199,18 +336,45 @@ void main() {
     },
   );
 
-  testWidgets('history provides filters and confirms clearing', (tester) async {
-    await LocalPreferencesRepository().save(
-      const AppPreferences(demoEnabled: true),
+  testWidgets('saved bookmarks and the demo route can start without typing', (
+    tester,
+  ) async {
+    await _mount(tester, preferences: const AppPreferences(demoEnabled: true));
+    await _tab(tester, 'Навигация');
+    await _tap(tester, 'Дом');
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Улица Панфилова, 15',
     );
-    await _mount(tester);
-    await _tap(tester, 'Начать демонстрацию обнаружения');
-    await _tap(tester, 'Открыть обнаружение');
+    await _tap(tester, 'Сохранить');
+    expect(
+      (await LocalPreferencesRepository().load()).homeAddress,
+      'Улица Панфилова, 15',
+    );
+    await _tap(tester, 'Дом');
+    expect(find.text('Подтвердите пункт назначения'), findsOneWidget);
+    await _tap(tester, 'Начать тестовый маршрут');
+    expect(find.text('Пункт назначения: Улица Панфилова, 15'), findsOneWidget);
+    await _tap(tester, 'Остановить маршрут');
+    await _tap(tester, 'Попробовать тестовый маршрут');
+    await _tap(tester, 'Начать тестовый маршрут');
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      find.text('Пункт назначения: Тестовый пункт назначения'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('warning history filters and clears with confirmation', (
+    tester,
+  ) async {
+    await _mount(tester, preferences: const AppPreferences(demoEnabled: true));
+    await _tap(tester, 'Начать демонстрацию');
+    await _openDetection(tester);
     await _tap(tester, 'Следующее тестовое препятствие');
-    await _tap(tester, 'Открыть историю предупреждений');
-    expect(find.text('Препятствие слева'), findsOneWidget);
+    await _tap(tester, 'Открыть журнал событий');
     expect(find.text('Расстояние: 110 см'), findsOneWidget);
-    await _tap(tester, 'Фильтр по типу препятствия');
+    await _tap(tester, 'Тип события');
     await _tap(tester, 'Препятствие впереди');
     expect(find.text('Препятствие слева'), findsNothing);
     expect(find.text('Расстояние: 145 см'), findsOneWidget);
@@ -219,18 +383,15 @@ void main() {
     expect(find.text('Расстояние: 145 см'), findsOneWidget);
     await _tap(tester, 'Очистить историю');
     await _tap(tester, 'Подтвердить');
-    expect(find.text('Предупреждений пока нет'), findsOneWidget);
+    expect(find.text('Событий пока нет'), findsOneWidget);
   });
 
-  testWidgets('voice preview and warning repeat identify silent demo output', (
+  testWidgets('voice preview and repeat identify silent demo output', (
     tester,
   ) async {
-    await LocalPreferencesRepository().save(
-      const AppPreferences(demoEnabled: true),
-    );
-    await _mount(tester);
-    await _tap(tester, 'Начать демонстрацию обнаружения');
-    await _tap(tester, 'Настройки приложения');
+    await _mount(tester, preferences: const AppPreferences(demoEnabled: true));
+    await _tap(tester, 'Начать демонстрацию');
+    await _tab(tester, 'Настройки');
     await _tap(tester, 'Голосовые предупреждения');
     await _tap(tester, 'Проверить тестовое сообщение');
     expect(
@@ -245,35 +406,39 @@ void main() {
   });
 
   testWidgets(
-    'settings persist after recreating the app and reset after confirmation',
+    'dark mode and text preferences persist and reset without repeating onboarding',
     (tester) async {
       await _mount(tester);
-      await _tap(tester, 'Настройки приложения');
+      await _tab(tester, 'Настройки');
       await _tap(tester, 'Высококонтрастная тема');
+      await _tap(tester, 'Тема');
+      await _tap(tester, 'Тёмная');
       await _tap(tester, 'Размер текста');
       await _tap(tester, 'Крупный');
       final stored = await LocalPreferencesRepository().load();
       expect(stored.highContrast, isFalse);
       expect(stored.readingSize, ReadingSize.large);
+      expect(stored.theme, AppearanceMode.dark);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await _mount(tester);
-      await _tap(tester, 'Настройки приложения');
-      final contrast = tester.widget<SwitchListTile>(
-        find.widgetWithText(SwitchListTile, 'Высококонтрастная тема'),
+      expect(
+        Theme.of(tester.element(find.byType(ScreenPage))).brightness,
+        Brightness.dark,
       );
-      expect(contrast.value, isFalse);
-      expect(find.text('Крупный'), findsOneWidget);
+      await _tab(tester, 'Настройки');
       await _tap(tester, 'Сбросить настройки');
       await _tap(tester, 'Подтвердить');
       final reset = await LocalPreferencesRepository().load();
       expect(reset.highContrast, isTrue);
       expect(reset.readingSize, ReadingSize.system);
+      expect(reset.theme, AppearanceMode.system);
+      expect(reset.onboardingComplete, isTrue);
     },
   );
 
   testWidgets(
-    'failed settings load can be retried and a failed write is rolled back',
+    'load errors can be retried and saving failure preserves the setting',
     (tester) async {
       final repository = _FailingPreferences();
       await tester.pumpWidget(
@@ -287,7 +452,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Не удалось загрузить настройки.'), findsOneWidget);
       await _tap(tester, 'Повторить попытку');
-      await _tap(tester, 'Настройки приложения');
+      await _tab(tester, 'Настройки');
       await _tap(tester, 'Высококонтрастная тема');
       expect(
         find.text('Не удалось сохранить настройки. Повторите действие.'),
@@ -300,8 +465,45 @@ void main() {
     },
   );
 
+  test('core text colors meet the AA threshold in both palettes', () {
+    for (final theme in [
+      AppTheme.light,
+      AppTheme.dark,
+      AppTheme.highContrast,
+      AppTheme.highContrastDark,
+    ]) {
+      final colors = theme.colorScheme;
+      final pairs = [
+        (colors.onSurface, colors.surface),
+        (colors.onSurface, colors.surfaceContainerLow),
+        (colors.onSurfaceVariant, colors.surfaceContainerLow),
+        (colors.onPrimary, colors.primary),
+        (Colors.white, AppTheme.actionFill(colors)),
+        for (final stop in AppTheme.featureGradient(colors).colors)
+          (colors.onSurface, stop),
+        for (final tone in StatusTone.values)
+          (
+            AppTheme.status(colors, tone).foreground,
+            AppTheme.status(colors, tone).background,
+          ),
+      ];
+      for (final (foreground, background) in pairs) {
+        final first = foreground.computeLuminance();
+        final second = background.computeLuminance();
+        final ratio = first > second
+            ? (first + .05) / (second + .05)
+            : (second + .05) / (first + .05);
+        expect(
+          ratio,
+          greaterThanOrEqualTo(4.5),
+          reason: '$foreground on $background',
+        );
+      }
+    }
+  });
+
   testWidgets(
-    'primary controls have labels and remain reachable with large system text',
+    'large text and dark theme keep labels, sections and touch targets reachable',
     (tester) async {
       tester.view.physicalSize = const Size(320, 680);
       tester.view.devicePixelRatio = 1;
@@ -309,22 +511,28 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await LocalPreferencesRepository().save(
-        const AppPreferences(readingSize: ReadingSize.extraLarge),
+      await _mount(
+        tester,
+        preferences: const AppPreferences(
+          readingSize: ReadingSize.extraLarge,
+          theme: AppearanceMode.dark,
+        ),
       );
-      await _mount(tester);
       await _reveal(tester, 'Начать обнаружение');
       expect(find.bySemanticsLabel('Начать обнаружение'), findsOneWidget);
-      await _reveal(tester, 'Подключить устройство');
-      expect(find.bySemanticsLabel('Подключить устройство'), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await _tap(tester, 'Настройки приложения');
+      await _tab(tester, 'Настройки');
       await _tap(tester, 'Использовать тестовые сценарии');
       await _tap(tester, 'Подтвердить');
-      expect(tester.takeException(), isNull);
-      await _back(tester);
-      await _tap(tester, 'Навигация');
+      await _tab(tester, 'Навигация');
+      await _tap(tester, 'Ввести адрес голосом');
+      expect(
+        find.textContaining('Голосовой ввод адреса пока недоступен'),
+        findsOneWidget,
+      );
+      await _tap(tester, 'Закрыть');
+      await _tap(tester, 'Ввести адрес вручную');
       final destination = find.byType(TextField);
       await tester.scrollUntilVisible(
         destination,
@@ -333,11 +541,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp('Пункт назначения')), findsWidgets);
-      await _tap(tester, 'Ввести адрес голосом');
-      expect(
-        find.textContaining('Голосовой ввод адреса пока недоступен'),
-        findsOneWidget,
-      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -352,11 +555,33 @@ class _FailingPreferences implements PreferencesRepository {
       _shouldFailLoad = false;
       throw StateError('Test read failure');
     }
-    return const AppPreferences();
+    return const AppPreferences(onboardingComplete: true);
   }
 
   @override
   Future<void> save(AppPreferences preferences) async {
     throw StateError('Test write failure');
   }
+}
+
+class _TestPhysicalLink extends DeviceController {
+  @override
+  DeviceState build() => (
+    devices: const [],
+    connected: const SmartVisionDevice(
+      id: 'physical-test',
+      name: 'SmartVision Test',
+    ),
+    attempted: null,
+    searched: false,
+    busy: null,
+    error: null,
+  );
+}
+
+class _TestTelemetry implements DeviceTelemetryRepository {
+  final events = StreamController<DeviceTelemetry>.broadcast();
+
+  @override
+  Stream<DeviceTelemetry> observe(SmartVisionDevice device) => events.stream;
 }

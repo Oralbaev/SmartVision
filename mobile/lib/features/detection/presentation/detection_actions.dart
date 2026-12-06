@@ -12,30 +12,59 @@ class DetectionActions extends ConsumerWidget {
     required this.demo,
     required this.ready,
     this.openDetection,
+    this.onHome = false,
   });
 
   final DetectionPhase phase;
   final bool demo;
   final bool ready;
   final VoidCallback? openDetection;
+  final bool onHome;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final controller = ref.read(detectionProvider.notifier);
+    final stopping = phase == DetectionPhase.stopping;
     if (phase == DetectionPhase.running ||
         phase == DetectionPhase.starting ||
-        phase == DetectionPhase.stopping) {
+        stopping) {
       return ActionButton(
-        strings.stopDetection,
-        phase == DetectionPhase.stopping ? null : controller.stop,
+        !onHome
+            ? strings.stopDetection
+            : demo
+            ? strings.homeStopDemo
+            : strings.homeStopAssistance,
+        stopping
+            ? null
+            : () async {
+                if (demo ||
+                    phase == DetectionPhase.starting ||
+                    await confirmAction(
+                      context,
+                      title: strings.stopAssistanceTitle,
+                      message: strings.stopAssistanceBody,
+                    )) {
+                  if (context.mounted) await controller.stop();
+                }
+              },
         primary: true,
+        large: onHome,
+        icon: Icons.stop_rounded,
       );
     }
     return ActionButton(
-      demo ? strings.startDemoDetection : strings.startDetection,
+      onHome
+          ? demo
+                ? strings.homeStartDemo
+                : strings.homeStartAssistance
+          : demo
+          ? strings.startDemoDetection
+          : strings.startDetection,
       ready ? controller.start : openDetection,
       primary: true,
+      large: onHome,
+      icon: Icons.play_arrow_rounded,
     );
   }
 }
